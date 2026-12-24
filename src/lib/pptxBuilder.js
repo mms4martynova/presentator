@@ -212,7 +212,6 @@ export async function buildPptx(title, slides, theme) {
       x: 1.1, y: 2.55, w: 11.1, h: 1.3,
       fontSize: titleFontSize, bold: true, color: c.dark, fontFace: theme.headingFont, align: 'center',
     })
-    addLogo(titleSlide, theme)
   } else {
     titleSlide.addText(title, {
       x: 0.8, y: 2.5, w: 11.4, h: 1.5,
@@ -236,11 +235,6 @@ function addPageNumber(slide, number, theme) {
   slide.addText(String(number), { x: 12.05, y: 7.02, w: 0.45, h: 0.18, fontSize: 10, color: theme.colors.muted, fontFace: theme.font, align: 'right' })
 }
 
-function addLogo(slide, theme) {
-  slide.addShape('roundRect', { x: 11.45, y: 0.35, w: 1.15, h: 0.45, rectRadius: 0.06, fill: { color: theme.colors.primary }, line: { color: theme.colors.primary } })
-  slide.addText('AI', { x: 11.45, y: 0.42, w: 1.15, h: 0.2, fontSize: 13, bold: true, color: 'FFFFFF', fontFace: theme.font, align: 'center' })
-}
-
 function addSlide(pres, spec, theme, visualAdvisor = false, pageNumber = 1, headingFontSize = 26, layoutFor = { title: null, content: null, section: null }, brandMasters = null) {
   const c = theme.colors
   const isImportedTemplate = !!(theme.masterImages || theme.masterShapes)
@@ -257,7 +251,6 @@ function addSlide(pres, spec, theme, visualAdvisor = false, pageNumber = 1, head
   } else if (visualAdvisor) {
     slide.background = { color: 'E2E8F0' }
     slide.addShape('rect', { x: 0, y: 0, w: 13.333, h: 7.5, fill: { color: theme.colors.primary, transparency: 92 }, line: { color: theme.colors.primary, transparency: 100 } })
-    addLogo(slide, theme)
   }
 
   const titleBox = layout?.title ?? theme.layout
