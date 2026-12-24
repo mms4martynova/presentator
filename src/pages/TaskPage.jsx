@@ -5,6 +5,8 @@ import PreviewDialog from '../components/PreviewDialog.jsx'
 import RebuildDialog from '../components/RebuildDialog.jsx'
 import EditContentDialog from '../components/EditContentDialog.jsx'
 import StatusBadge from '../components/StatusBadge.jsx'
+import { listTemplates } from '../templatesApi.js'
+import { getAppliedTemplateName } from '../lib/templateNames.js'
 import { formatDate, isActiveStatus, SLIDE_TYPE_LABELS } from '../labels.js'
 
 export default function TaskPage() {
@@ -16,6 +18,7 @@ export default function TaskPage() {
   const [rebuilding, setRebuilding] = useState(false)
   const [editingContent, setEditingContent] = useState(false)
   const [previewing, setPreviewing] = useState(false)
+  const [templates, setTemplates] = useState([])
 
   const load = useCallback(() => {
     api
@@ -36,6 +39,18 @@ export default function TaskPage() {
     const timer = setInterval(load, 2000)
     return () => clearInterval(timer)
   }, [task, load])
+
+  useEffect(() => {
+    let cancelled = false
+    listTemplates()
+      .then((data) => {
+        if (!cancelled) setTemplates(data)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const openRebuild = () => {
     setRebuilding(true)
@@ -71,6 +86,7 @@ export default function TaskPage() {
         <div className="page-title-row">
           <h1 className="title">{task.title}</h1>
           <StatusBadge status={task.status} />
+          <span className="tag tag-template">Шаблон: {getAppliedTemplateName(task, templates)}</span>
           {task.ai_generated && <span className="tag tag-ai">Собрано с AI</span>}
         </div>
         <p className="muted small">Создано {formatDate(task.created_at)}</p>

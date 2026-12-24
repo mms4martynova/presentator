@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import StatusBadge from '../components/StatusBadge.jsx'
 import { listTemplates } from '../templatesApi.js'
-import { getThemes } from '../lib/pptxBuilder.js'
+import { getAppliedTemplateName } from '../lib/templateNames.js'
 import { formatDate, isActiveStatus } from '../labels.js'
 
 const STATUS_FILTERS = [
@@ -12,25 +12,6 @@ const STATUS_FILTERS = [
   { value: 'processing', label: 'В работе' },
   { value: 'failed', label: 'С ошибками' },
 ]
-
-const BUILT_IN_TEMPLATE_NAMES = Object.fromEntries([
-  ...getThemes().map((theme) => [theme.key, theme.name]),
-  ['rosvodokanal', 'Росводоканал'],
-])
-
-function getAppliedTemplateName(task, templates) {
-  const request = task.request ?? {}
-  const versionId = request.template_version_id
-  const templateId = request.template_id
-
-  if (versionId) {
-    const versionTemplate = templates.find((template) => template.versions?.some((version) => version.id === versionId))
-    if (versionTemplate) return versionTemplate.name
-  }
-  if (templateId && BUILT_IN_TEMPLATE_NAMES[templateId]) return BUILT_IN_TEMPLATE_NAMES[templateId]
-  const template = templates.find((item) => item.id === templateId)
-  return template?.name || 'Стандартная'
-}
 
 export default function TasksPage() {
   const [tasks, setTasks] = useState(null)
